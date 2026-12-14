@@ -1,0 +1,1361 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DOMAIN_ARCHIVE :: [개체명: 도메인] 1999~2026</title>
+  <style>
+    :root {
+      --bg-deep: #05070a;
+      --bg-room: #0b1015;
+      --win-bg: rgba(11, 16, 21, 0.90);
+      --win-panel: rgba(7, 11, 15, 0.95);
+      --crt-blue: #00a8ff;
+      --bsod-blue: #0000aa;
+      --cy-orange: #ff6600;
+      --alert-red: #ff2a55;
+      --text-main: #cdd9e5;
+      --text-dim: #6e8296;
+      --bevel-light: #3b526b;
+      --bevel-dark: #030507;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      min-height: 100%;
+      background-color: var(--bg-deep);
+      background-image:
+        radial-gradient(circle at 50% 20%, rgba(0, 168, 255, 0.09) 0%, transparent 60%),
+        linear-gradient(180deg, var(--bg-room) 0%, var(--bg-deep) 100%);
+      color: var(--text-main);
+      font-family: 'Gulim', 'Dotum', 'Malgun Gothic', 'Consolas', 'Courier New', monospace;
+      font-size: 14px;
+      line-height: 1.65;
+      overflow-x: hidden;
+      cursor: crosshair;
+    }
+
+    ::selection { background: var(--bsod-blue); color: #ffffff; }
+    ::-webkit-scrollbar { width: 12px; height: 12px; }
+    ::-webkit-scrollbar-track { background: #06090d; border-left: 1px solid #1c2836; }
+    ::-webkit-scrollbar-thumb {
+      background: #1d2c3b;
+      border: 2px solid;
+      border-color: var(--bevel-light) var(--bevel-dark) var(--bevel-dark) var(--bevel-light);
+    }
+
+    /* CRT 주사선, 블랙아웃 및 노이즈 점멸 */
+    .crt-overlay {
+      position: fixed; inset: 0; pointer-events: none; z-index: 9000;
+      background: repeating-linear-gradient(0deg, rgba(0,0,0,0.24) 0px, rgba(0,0,0,0.24) 1px, transparent 1px, transparent 3px);
+      box-shadow: inset 0 0 95px rgba(0,0,0,0.88);
+    }
+    .crt-scanbar {
+      position: fixed; left: 0; top: -15%; width: 100%; height: 10%;
+      background: linear-gradient(180deg, transparent, rgba(0,168,255,0.06), transparent);
+      pointer-events: none; z-index: 9001;
+      animation: scanmove 6.5s linear infinite;
+    }
+    @keyframes scanmove { 0% { top: -15%; } 100% { top: 115%; } }
+
+    #noise-flash {
+      position: fixed; inset: 0; z-index: 9999; pointer-events: none; opacity: 0; display: none;
+      background-color: #0b1015;
+      background-image:
+        repeating-linear-gradient(90deg, rgba(255,255,255,0.14) 0 2px, transparent 2px 5px),
+        repeating-linear-gradient(0deg, rgba(0,168,255,0.25) 0 1px, rgba(0,0,0,0.92) 1px 3px);
+    }
+    #noise-flash.active { display: block; animation: noiseBurst 0.2s steps(4, end) forwards; }
+    @keyframes noiseBurst {
+      0% { opacity: 0.95; transform: translate(0, 0); filter: contrast(250%); }
+      25% { opacity: 0.7; transform: translate(-4px, 2px); }
+      50% { opacity: 0.92; transform: translate(5px, -3px); background-color: rgba(0,0,170,0.35); }
+      75% { opacity: 0.45; transform: translate(-2px, 1px); }
+      100% { opacity: 0; transform: translate(0, 0); }
+    }
+
+    #power-blackout {
+      position: fixed; inset: 0; background: #000000; z-index: 9998; pointer-events: none; opacity: 0;
+    }
+    #power-blackout.flicker { animation: powerOffAttempt 0.85s ease-in-out forwards; }
+    @keyframes powerOffAttempt {
+      0% { opacity: 0; } 18% { opacity: 0.97; } 38% { opacity: 0.15; } 58% { opacity: 0.98; } 100% { opacity: 0; }
+    }
+
+    .glitch-text { position: relative; display: inline-block; animation: textJitter 4.8s infinite; }
+    @keyframes textJitter {
+      0%, 91%, 100% { transform: translate(0,0); text-shadow: none; }
+      92% { transform: translate(-1px,0); text-shadow: 1px 0 var(--crt-blue), -1px 0 var(--alert-red); }
+      93% { transform: translate(2px,1px); text-shadow: -2px 0 var(--crt-blue), 1px 0 var(--alert-red); }
+      94% { transform: translate(0,0); text-shadow: none; }
+      97% { transform: translate(1px,-1px); text-shadow: 1px 0 var(--crt-blue); }
+      98% { transform: translate(0,0); text-shadow: none; }
+    }
+
+    @keyframes blinkHard { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0.25; } }
+
+    /* 윈도우 프레임 */
+    .desktop-wrapper { max-width: 1020px; margin: 16px auto 40px; padding: 0 12px; position: relative; z-index: 10; }
+    .window-box {
+      background: var(--win-bg);
+      border: 2px solid;
+      border-color: var(--bevel-light) var(--bevel-dark) var(--bevel-dark) var(--bevel-light);
+      box-shadow: 0 0 32px rgba(0,0,0,0.95), 0 0 2px rgba(0,168,255,0.35);
+      backdrop-filter: blur(4px);
+    }
+
+    .title-bar {
+      background: linear-gradient(90deg, var(--bsod-blue) 0%, #062854 70%, #0b1015 100%);
+      color: #ffffff; padding: 5px 8px; display: flex; justify-content: space-between; align-items: center;
+      font-size: 12px; font-weight: bold; letter-spacing: 0.4px; border-bottom: 1px solid #000000; user-select: none;
+    }
+    .title-bar-left { display: flex; align-items: center; gap: 7px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .title-dot { width: 9px; height: 9px; background: var(--crt-blue); box-shadow: 0 0 6px var(--crt-blue); flex-shrink: 0; }
+    .win-controls { display: flex; gap: 3px; flex-shrink: 0; }
+    .win-btn {
+      width: 19px; height: 17px; background: #192430; color: #b7c9db; border: 1px solid;
+      border-color: #465f78 #05070a #05070a #465f78; font-size: 11px; line-height: 14px; cursor: pointer; font-family: inherit;
+    }
+    .win-btn:hover { background: #273748; color: #ffffff; }
+    .win-btn.close:hover { background: #8a0c24; color: #ffffff; }
+
+    /* 한국 인터넷 역사 툴바 (싸이월드 + 모뎀 + 검색바 + 티커) */
+    .retro-toolbar {
+      background: #080d13; border-bottom: 1px solid #1a2736; padding: 6px 10px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; font-size: 11.5px;
+    }
+    .cy-bgm-box {
+      display: flex; align-items: center; gap: 8px; background: #04070a;
+      border: 1px solid #223447; padding: 3px 8px; color: #9ec5eb;
+    }
+    .cy-dotori { color: var(--cy-orange); font-weight: bold; }
+    .modem-pill {
+      display: inline-flex; align-items: center; gap: 5px; padding: 2px 7px;
+      background: #04090e; border: 1px solid #1d354d; color: var(--crt-blue); font-family: 'Consolas', monospace; font-size: 11px;
+    }
+    .modem-led { width: 6px; height: 6px; border-radius: 50%; background: #00ff88; animation: blinkHard 0.6s infinite; }
+    .sound-toggle-btn {
+      background: #101b26; color: var(--crt-blue); border: 1px solid #2e4863; padding: 3px 8px; font-size: 11px; font-family: inherit; cursor: pointer;
+    }
+    .sound-toggle-btn.on { background: var(--bsod-blue); color: #ffffff; border-color: var(--crt-blue); }
+
+    .portal-search-bar {
+      background: #060a0f; border-bottom: 1px solid #1b2838; padding: 7px 10px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; position: relative;
+    }
+    .search-wrapper { display: flex; align-items: center; gap: 6px; position: relative; flex: 1 1 320px; max-width: 520px; }
+    .portal-logo {
+      font-weight: bold; color: #00c853; background: #04140a; border: 1px solid #0e4724;
+      padding: 2px 7px; font-size: 11px; flex-shrink: 0;
+    }
+    .portal-input {
+      flex: 1; background: #020406; border: 2px solid; border-color: #020305 #2b3f54 #2b3f54 #020305;
+      color: #dce7f3; padding: 4px 8px; font-size: 12px; font-family: inherit; outline: none;
+    }
+    .portal-input:focus { border-color: var(--crt-blue); }
+    .portal-btn {
+      background: #142230; border: 1px solid #35506b; color: #ffffff; padding: 4px 10px; font-size: 11.5px; cursor: pointer; font-family: inherit;
+    }
+    .portal-btn:hover { background: var(--bsod-blue); }
+
+    .search-autocomplete {
+      position: absolute; top: 100%; left: 58px; right: 50px; background: #060a0f;
+      border: 1px solid var(--crt-blue); z-index: 200; display: none; box-shadow: 0 8px 20px rgba(0,0,0,0.95);
+    }
+    .search-autocomplete.open { display: block; }
+    .auto-item {
+      padding: 6px 10px; font-size: 12px; color: #b7c9db; border-bottom: 1px dashed #172433;
+      cursor: pointer; display: flex; justify-content: space-between; gap: 8px;
+    }
+    .auto-item:hover { background: rgba(0,168,255,0.14); color: #ffffff; }
+    .auto-tag { font-size: 10px; color: var(--alert-red); flex-shrink: 0; }
+    .user-stalker-hint { font-size: 11.5px; color: var(--crt-blue); font-style: italic; }
+
+    .alert-banner {
+      background: #0d0407; border-bottom: 1px solid #4d0a1a; color: #ff4d6d; padding: 7px 12px;
+      font-size: 12px; font-weight: bold; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .alert-blink {
+      display: inline-block; padding: 1px 6px; background: var(--alert-red); color: #05070a;
+      font-size: 11px; animation: blinkHard 1.2s steps(2, start) infinite; flex-shrink: 0;
+    }
+
+    .era-ticker { background: #04070b; border-bottom: 1px solid #162230; padding: 4px 10px; font-size: 11px; color: var(--text-dim); overflow: hidden; white-space: nowrap; }
+    .era-ticker-inner { display: inline-block; animation: tickerScroll 32s linear infinite; }
+    .era-ticker:hover .era-ticker-inner { animation-play-state: paused; }
+    @keyframes tickerScroll { 0% { transform: translateX(0%); } 100% { transform: translateX(-50%); } }
+
+    /* 네비게이션 탭 */
+    .nav-tabs { display: flex; flex-wrap: wrap; background: #070b10; border-bottom: 2px solid #1d2c3b; padding: 6px 6px 0; gap: 4px; }
+    .tab-btn {
+      background: #0f161f; color: var(--text-dim); border: 2px solid; border-color: #293a4c #05070a transparent #293a4c;
+      padding: 8px 10px; font-size: 12px; font-family: inherit; font-weight: bold; cursor: pointer;
+      flex: 1 1 auto; text-align: center; min-width: 120px; transition: color 0.15s, background 0.15s;
+    }
+    .tab-btn:hover { color: #ffffff; background: #15212e; }
+    .tab-btn.active {
+      background: var(--win-panel); color: var(--crt-blue); border-color: var(--crt-blue) #05070a transparent var(--crt-blue);
+      box-shadow: inset 0 2px 10px rgba(0,168,255,0.16); position: relative; top: 2px; padding-bottom: 10px;
+    }
+
+    .content-area { padding: 18px; background: var(--win-panel); min-height: 540px; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .sub-window { background: rgba(6,9,13,0.88); border: 1px solid #1e2d3d; box-shadow: inset 0 0 18px rgba(0,0,0,0.7); margin-bottom: 16px; }
+    .sub-header {
+      background: #0d1620; border-bottom: 1px solid #1e2d3d; padding: 6px 10px;
+      color: var(--crt-blue); font-size: 12px; font-weight: bold; display: flex; justify-content: space-between; align-items: center;
+    }
+    .sub-body { padding: 14px; }
+
+    /* CRT 액자 */
+    .crt-frame {
+      position: relative; width: 100%; aspect-ratio: 3 / 4; background: #040609;
+      border: 3px solid; border-color: #030507 #2b3c4f #2b3c4f #030507;
+      box-shadow: inset 0 0 25px rgba(0,168,255,0.15), 0 0 14px rgba(0,0,0,0.9);
+      overflow: hidden; display: flex; align-items: center; justify-content: center;
+    }
+    .crt-frame.landscape { aspect-ratio: 16 / 10; }
+    .crt-frame img { width: 100%; height: 100%; object-fit: cover; display: block; filter: contrast(1.06) saturate(0.92); position: relative; z-index: 2; }
+    .crt-frame img.img-error { display: none; }
+    .crt-fallback {
+      position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 14px;
+      background: repeating-linear-gradient(0deg, rgba(0,168,255,0.04) 0px, rgba(0,168,255,0.04) 1px, transparent 1px, transparent 4px),
+                  radial-gradient(circle at center, #0e1924 0%, #030507 100%);
+      color: var(--crt-blue); font-family: 'Consolas', monospace;
+    }
+    .crt-fallback .signal-title { font-size: 13px; font-weight: bold; letter-spacing: 1.5px; margin-bottom: 6px; animation: blinkHard 1.4s infinite; }
+    .crt-fallback .signal-sub { font-size: 11px; color: var(--text-dim); }
+    .crt-frame::after {
+      content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 3;
+      background: linear-gradient(135deg, rgba(255,255,255,0.06) 0%, transparent 45%, rgba(0,0,0,0.45) 100%);
+      box-shadow: inset 0 0 22px rgba(0,0,0,0.85);
+    }
+
+    /* MAIN */
+    .main-grid { display: grid; grid-template-columns: 270px 1fr; gap: 18px; align-items: stretch; }
+    .profile-caption { margin-top: 8px; font-size: 11px; color: var(--text-dim); text-align: center; border-top: 1px dashed #1e2d3d; padding-top: 6px; }
+    .typewriter-box {
+      background: #04070b; border: 1px solid #1b2b3b; padding: 18px; min-height: 250px;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .dialogue-header {
+      font-size: 12px; color: var(--crt-blue); margin-bottom: 12px; border-bottom: 1px solid #162330;
+      padding-bottom: 6px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .typewriter-text { font-size: 15px; line-height: 1.85; color: #dce7f3; white-space: pre-wrap; word-break: keep-all; }
+    .cursor-block { display: inline-block; width: 8px; height: 15px; background: var(--crt-blue); vertical-align: middle; margin-left: 3px; animation: blinkHard 0.8s infinite; }
+    .retype-btn { background: #0d1620; border: 1px solid #283c50; color: var(--text-dim); font-size: 11px; padding: 3px 8px; cursor: pointer; font-family: inherit; }
+    .retype-btn:hover { color: var(--crt-blue); border-color: var(--crt-blue); }
+
+    .taboo-warning-box { margin-top: 16px; background: rgba(20,6,10,0.9); border: 1px solid #591122; padding: 14px; }
+    .taboo-title { color: #ff4d6d; font-size: 12.5px; font-weight: bold; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+    .taboo-btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+    .taboo-choice-btn {
+      flex: 1 1 220px; background: #0b0e14; color: #e6ced4; border: 2px solid; border-color: #4d1927 #040507 #040507 #4d1927;
+      padding: 10px 12px; font-family: inherit; font-size: 13px; cursor: pointer; text-align: left; transition: all 0.15s;
+    }
+    .taboo-choice-btn:hover { background: #2b0913; border-color: var(--alert-red); color: #ffffff; }
+    .taboo-response-area {
+      background: #030406; border: 1px dashed #3d1420; padding: 12px; min-height: 46px;
+      font-size: 14px; color: #ffdce3; line-height: 1.7; display: none;
+    }
+    .taboo-response-area.visible { display: block; }
+
+    .status-strip {
+      margin-top: 16px; background: #030609; border: 2px solid;
+      border-color: var(--bevel-dark) var(--bevel-light) var(--bevel-light) var(--bevel-dark);
+      padding: 9px 12px; font-size: 12px; color: var(--crt-blue); font-family: 'Consolas', monospace;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+    }
+
+    /* PROFILE */
+    .spec-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .spec-table th, .spec-table td { border: 1px solid #1a2736; padding: 9px 12px; text-align: left; vertical-align: top; }
+    .spec-table th { width: 135px; background: #0c141d; color: var(--crt-blue); font-weight: bold; }
+    .spec-table td { background: rgba(7,11,16,0.7); color: var(--text-main); }
+
+    .trait-card { background: #060a0f; border: 1px solid #1b2c3d; border-left: 3px solid var(--crt-blue); padding: 13px; margin-bottom: 12px; }
+    .trait-card h4 { color: var(--crt-blue); font-size: 13.5px; margin-bottom: 7px; }
+    .trait-card ul { padding-left: 18px; font-size: 13px; color: #cbd8e6; }
+    .trait-card ul li { margin-bottom: 6px; line-height: 1.7; }
+
+    .reactive-quote-box {
+      margin-top: 8px; background: #030609; border: 1px solid #22384f; padding: 11px 13px; cursor: pointer; transition: border-color 0.2s;
+    }
+    .reactive-quote-box:hover { border-color: var(--crt-blue); box-shadow: 0 0 12px rgba(0,168,255,0.16); }
+    .reactive-quote-label { font-size: 11px; color: var(--crt-blue); margin-bottom: 5px; display: flex; justify-content: space-between; }
+    .reactive-quote-text { font-size: 13.5px; color: #ffffff; line-height: 1.75; min-height: 24px; }
+
+    .visual-gallery-2col { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-top: 14px; }
+    .anomaly-list { list-style: none; }
+    .anomaly-list li { padding: 8px 10px; margin-bottom: 6px; background: rgba(15,22,31,0.75); border-left: 3px solid var(--crt-blue); font-size: 13px; }
+    .anomaly-list li.danger { border-left-color: var(--alert-red); color: #ffd5dd; }
+
+    /* ABYSS */
+    .abyss-section-card { background: rgba(6,10,15,0.92); border: 1px solid #213447; padding: 15px; margin-bottom: 14px; }
+    .abyss-section-card h3 { color: var(--crt-blue); font-size: 14px; margin-bottom: 8px; border-bottom: 1px dashed #223548; padding-bottom: 5px; }
+    .abyss-section-card p { font-size: 13.5px; line-height: 1.8; color: #cdd9e5; word-break: keep-all; }
+    .abyss-weakness { border-color: #541424; background: rgba(20,5,10,0.85); }
+    .abyss-weakness h3 { color: #ff5c7c; border-bottom-color: #4f1725; }
+
+    .strata-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .strata-btn {
+      background: #0b131c; color: var(--text-dim); border: 1px solid #263a4f; padding: 6px 10px;
+      font-size: 11.5px; font-family: inherit; cursor: pointer;
+    }
+    .strata-btn:hover, .strata-btn.active { background: var(--bsod-blue); color: #ffffff; border-color: var(--crt-blue); }
+    .strata-viewer {
+      background: #030508; border: 2px solid; border-color: #020305 #2e4257 #2e4257 #020305; padding: 15px; min-height: 125px;
+    }
+    .strata-meta { font-size: 11px; color: var(--crt-blue); font-family: 'Consolas', monospace; margin-bottom: 8px; display: flex; justify-content: space-between; }
+    .strata-content { font-size: 13.5px; line-height: 1.75; color: #dce7f3; }
+
+    .retro-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+    .badge-88 { display: inline-block; padding: 3px 7px; font-size: 10px; font-family: 'Consolas', monospace; border: 1px solid #35506b; background: #0a1420; color: #9ec5eb; }
+
+    /* PSYCHOLOGY */
+    .psy-card { background: rgba(8,13,19,0.9); border: 1px solid #1f3042; padding: 16px; margin-bottom: 14px; }
+    .psy-card h3 { color: var(--crt-blue); font-size: 14px; margin-bottom: 10px; padding-bottom: 6px; border-bottom: 1px dashed #24364a; }
+    .psy-card p { font-size: 13.5px; line-height: 1.8; color: #cbd8e6; word-break: keep-all; }
+
+    /* VOICE LOGS */
+    .voice-layout { display: grid; grid-template-columns: 290px 1fr; gap: 16px; }
+    .voice-track-list { display: flex; flex-direction: column; gap: 8px; }
+    .voice-track-btn {
+      text-align: left; background: #0b121a; border: 2px solid; border-color: #293b4f #040608 #040608 #293b4f;
+      padding: 11px 12px; color: var(--text-main); font-family: inherit; font-size: 12.5px; cursor: pointer; transition: all 0.15s;
+    }
+    .voice-track-btn:hover { background: #121d29; border-color: var(--crt-blue); }
+    .voice-track-btn.playing { background: rgba(0,0,170,0.25); border-color: var(--crt-blue); color: #ffffff; box-shadow: 0 0 12px rgba(0,168,255,0.22); }
+    .track-meta { display: block; font-size: 11px; color: var(--crt-blue); margin-bottom: 3px; }
+    .player-console {
+      background: #04070b; border: 2px solid; border-color: #030507 #2c3f54 #2c3f54 #030507;
+      padding: 16px; display: flex; flex-direction: column; justify-content: space-between; min-height: 310px;
+    }
+    .player-screen { background: #020406; border: 1px solid #182738; padding: 12px; margin-bottom: 14px; }
+    .eq-bars { display: flex; align-items: flex-end; gap: 3px; height: 22px; margin-bottom: 8px; }
+    .eq-bar { flex: 1; background: var(--crt-blue); height: 3px; opacity: 0.35; }
+    .eq-bars.active .eq-bar { opacity: 0.9; animation: eqDance 0.55s ease-in-out infinite alternate; }
+    .eq-bars.active .eq-bar:nth-child(2n) { animation-duration: 0.38s; }
+    .eq-bars.active .eq-bar:nth-child(3n) { animation-duration: 0.72s; }
+    @keyframes eqDance { 0% { height: 3px; } 100% { height: 20px; } }
+    .voice-output-text { font-size: 14.5px; line-height: 1.85; color: #e2ecf5; min-height: 130px; white-space: pre-wrap; word-break: keep-all; }
+    .player-footer { border-top: 1px solid #162330; padding-top: 10px; display: flex; justify-content: space-between; font-size: 11px; color: var(--text-dim); font-family: 'Consolas', monospace; }
+
+    /* SECRET ARCHIVE */
+    .lock-screen {
+      max-width: 480px; margin: 28px auto; background: #05080c; border: 2px solid;
+      border-color: #344a61 #020305 #020305 #344a61; padding: 24px 20px; text-align: center;
+    }
+    .lock-icon { font-size: 28px; color: var(--alert-red); margin-bottom: 10px; font-family: 'Consolas', monospace; letter-spacing: 2px; }
+    .lock-hint { background: #0b131c; border: 1px dashed #294057; padding: 8px 12px; margin: 14px 0; font-size: 12.5px; color: var(--crt-blue); }
+    .lock-input-group { display: flex; gap: 8px; justify-content: center; margin-top: 12px; }
+    .lock-input {
+      background: #020406; border: 2px solid; border-color: #020305 #2f4358 #2f4358 #020305;
+      color: #ffffff; padding: 8px 12px; font-size: 15px; font-family: 'Consolas', monospace; letter-spacing: 4px; text-align: center; width: 140px; outline: none;
+    }
+    .lock-input:focus { border-color: var(--crt-blue); }
+    .retro-btn {
+      background: #13202e; color: #ffffff; border: 2px solid; border-color: #3c546e #040608 #040608 #3c546e;
+      padding: 8px 16px; font-family: inherit; font-size: 13px; font-weight: bold; cursor: pointer;
+    }
+    .retro-btn:hover { background: var(--bsod-blue); border-color: var(--crt-blue) #040608 #040608 var(--crt-blue); }
+    .lock-error-msg { margin-top: 10px; font-size: 12px; color: var(--alert-red); min-height: 18px; }
+    .secret-unlocked { display: none; }
+    .secret-unlocked.visible { display: block; animation: fadeInSimple 0.4s ease; }
+    @keyframes fadeInSimple { from { opacity: 0; } to { opacity: 1; } }
+    .secret-doc { background: #060a0f; border: 1px solid #26394d; border-left: 4px solid var(--alert-red); padding: 15px; margin-bottom: 14px; }
+    .secret-doc h4 { color: #ff6b85; font-size: 13.5px; margin-bottom: 8px; }
+    .secret-doc p { font-size: 13.5px; line-height: 1.8; color: #d3dfeb; word-break: keep-all; }
+
+    /* CONNECT */
+    .connect-box {
+      max-width: 580px; margin: 26px auto; background: #04070b; border: 2px solid var(--crt-blue);
+      box-shadow: 0 0 30px rgba(0,168,255,0.15); padding: 28px 22px; text-align: center;
+    }
+    .connect-title { font-size: 18px; color: #ffffff; margin-bottom: 10px; letter-spacing: 1px; }
+    .connect-desc { font-size: 13px; color: var(--text-dim); margin-bottom: 24px; line-height: 1.7; }
+    .crack-btn {
+      display: inline-block; background: linear-gradient(180deg, #0055cc 0%, var(--bsod-blue) 100%);
+      color: #ffffff; text-decoration: none; padding: 14px 42px; font-size: 15px; font-weight: bold;
+      border: 2px solid; border-color: #52aaff #000044 #000044 #52aaff; box-shadow: 0 0 20px rgba(0,168,255,0.35);
+      transition: transform 0.1s, box-shadow 0.2s;
+    }
+    .crack-btn:hover { background: linear-gradient(180deg, #0077ff 0%, #0022cc 100%); box-shadow: 0 0 28px rgba(0,168,255,0.65); transform: translateY(-1px); }
+    .connect-warning { margin-top: 22px; padding: 10px; background: rgba(255,42,85,0.08); border: 1px solid rgba(255,42,85,0.35); color: #ff6b85; font-size: 12.5px; font-weight: bold; }
+
+    /* 버디버디/DM 기습 알림 팝업 & 토스트 */
+    #stalker-popup {
+      position: fixed; bottom: 18px; right: 18px; width: 300px; z-index: 9400; display: none;
+      background: #080d14; border: 2px solid; border-color: var(--crt-blue) #020305 #020305 var(--crt-blue);
+      box-shadow: 0 8px 28px rgba(0,0,0,0.95), 0 0 15px rgba(0,168,255,0.25);
+      animation: popSlideUp 0.25s ease-out;
+    }
+    @keyframes popSlideUp { from { transform: translateY(16px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    .popup-header {
+      padding: 4px 8px; font-size: 11px; font-weight: bold; color: #ffffff; display: flex; justify-content: space-between; align-items: center;
+      background: linear-gradient(90deg, #006652, #09212e);
+    }
+    .popup-header.dm-style { background: linear-gradient(90deg, #0000aa, #1b0c3b); }
+    .popup-body { padding: 10px 12px; font-size: 12.5px; line-height: 1.6; color: #e3edf7; }
+    .popup-close { background: none; border: none; color: #ffffff; font-weight: bold; cursor: pointer; font-size: 13px; }
+
+    .footer-bar {
+      background: #06090d; border-top: 1px solid #1a2736; padding: 8px 12px; font-size: 11px;
+      color: var(--text-dim); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px;
+    }
+
+    #sys-toast {
+      position: fixed; top: 18px; right: 18px; background: var(--bsod-blue); color: #ffffff;
+      border: 2px solid #ffffff; padding: 10px 16px; font-size: 12px; z-index: 9500; display: none;
+      box-shadow: 0 4px 18px rgba(0,0,0,0.9); max-width: 340px;
+    }
+
+    @media (max-width: 768px) {
+      .desktop-wrapper { margin: 8px auto 24px; padding: 0 6px; }
+      .main-grid, .voice-layout, .visual-gallery-2col { grid-template-columns: 1fr; }
+      .crt-frame { max-width: 320px; margin: 0 auto; }
+      .crt-frame.landscape { max-width: 100%; }
+      .tab-btn { min-width: calc(50% - 6px); font-size: 11.5px; padding: 7px 6px; }
+      .content-area { padding: 12px; }
+      .spec-table th { width: 105px; font-size: 12px; }
+      .alert-banner { flex-direction: column; align-items: flex-start; font-size: 11.5px; }
+      #stalker-popup { width: calc(100% - 24px); right: 12px; bottom: 12px; }
+      .search-autocomplete { left: 0; right: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="crt-overlay" aria-hidden="true"></div>
+  <div class="crt-scanbar" aria-hidden="true"></div>
+  <div id="noise-flash" aria-hidden="true"></div>
+  <div id="power-blackout" aria-hidden="true"></div>
+  <div id="sys-toast" role="alert"></div>
+
+  <!-- 쪽지 & SNS DM 기습 알림 -->
+  <div id="stalker-popup" role="dialog" aria-live="polite">
+    <div id="stalker-popup-header" class="popup-header">
+      <span id="stalker-popup-title">[쪽지 도착]</span>
+      <button type="button" class="popup-close" onclick="closeStalkerPopup()">×</button>
+    </div>
+    <div id="stalker-popup-body" class="popup-body"></div>
+  </div>
+
+  <div class="desktop-wrapper">
+    <div class="window-box">
+      <div class="title-bar">
+        <div class="title-bar-left">
+          <span class="title-dot"></span>
+          <span class="glitch-text">DOMAIN_SYSTEM_v1.999.exe - [내 가장 사랑스러운 단골과 연결됨]</span>
+        </div>
+        <div class="win-controls">
+          <button type="button" class="win-btn" onclick="showSysToast('자기야, 창을 접어도 나는 네 작업표시줄 아래에 남아 있어.')" title="최소화">_</button>
+          <button type="button" class="win-btn" onclick="showSysToast('이미 네 시야 전체를 내가 채우고 있잖아.')" title="최대화">□</button>
+          <button type="button" class="win-btn close" onclick="showSysToast('ERROR 0x1999 : 내 가장 사랑스러운 단골, 로그아웃은 허락되지 않았어.')" title="닫기">×</button>
+        </div>
+      </div>
+
+      <!-- 싸이월드 BGM + 56K 모뎀 툴바 -->
+      <div class="retro-toolbar">
+        <div class="cy-bgm-box">
+          <span>♬ BGM: 프리스타일 - Y (Corrupted_1999.mp3)</span>
+          <span class="cy-dotori">| 도토리 ∞개</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+          <span class="modem-pill"><span class="modem-led"></span> 56Kbps MODEM : LINKED</span>
+          <button type="button" id="sound-toggle-btn" class="sound-toggle-btn" onclick="toggleRetroSound()">
+            🔊 모뎀/쪽지 사운드: OFF
+          </button>
+        </div>
+      </div>
+
+      <!-- 포털 검색창 트랩 -->
+      <div class="portal-search-bar">
+        <div class="search-wrapper">
+          <span class="portal-logo">검색창</span>
+          <input type="text" id="portal-search-input" class="portal-input" placeholder="지우고 싶었던 검색어를 입력해 봐..." autocomplete="off">
+          <button type="button" class="portal-btn" onclick="submitPortalSearch()">검색</button>
+          <div id="search-autocomplete" class="search-autocomplete">
+            <div class="auto-item" onclick="pickSearchHint('아무도 나를 찾지 않았으면 좋겠다')">
+              <span>아무도 나를 찾지 않았으면 좋겠다</span><span class="auto-tag">새벽 03:14 기록</span>
+            </div>
+            <div class="auto-item" onclick="pickSearchHint('자기야 왜 나만 쳐다봐')">
+              <span>자기야 왜 나만 쳐다봐</span><span class="auto-tag">도메인 삽입</span>
+            </div>
+            <div class="auto-item" onclick="pickSearchHint('현실 로그아웃 하는 법')">
+              <span>현실 로그아웃 하는 법</span><span class="auto-tag">영구 보존됨</span>
+            </div>
+            <div class="auto-item" onclick="pickSearchHint('내 가장 사랑스러운 단골')">
+              <span>내 가장 사랑스러운 단골</span><span class="auto-tag">유저 지정</span>
+            </div>
+          </div>
+        </div>
+        <div id="user-stalker-hint" class="user-stalker-hint"></div>
+      </div>
+
+      <!-- 상단 경고 배너 -->
+      <div class="alert-banner">
+        <span class="glitch-text">SYSTEM ALERT : 현실로의 로그아웃 경로가 손상되었습니다.</span>
+        <span class="alert-blink">LIVE_MONITORING</span>
+      </div>
+
+      <!-- 한국 인터넷 역사 티커 -->
+      <div class="era-ticker">
+        <div class="era-ticker-inner">
+          [1999: 삐- 찌지직 모뎀 접속음] ──▶ [2002: 촌스러운 플래시 게임 &amp; 야후] ──▶ [2004: 쪽지 알림] ──▶ [2006: 싸이월드 도토리와 BGM] ──▶ [2013: 익명 커뮤니티 가십] ──▶ [2020: SNS DM 알림] ──▶ [2026: 끝없는 숏폼 &amp; 네 새벽 검색 기록] ──▶ &nbsp;&nbsp;&nbsp;&nbsp;
+          [1999: 삐- 찌지직 모뎀 접속음] ──▶ [2002: 촌스러운 플래시 게임 &amp; 야후] ──▶ [2004: 쪽지 알림] ──▶ [2006: 싸이월드 도토리와 BGM] ──▶ [2013: 익명 커뮤니티 가십] ──▶ [2020: SNS DM 알림] ──▶ [2026: 끝없는 숏폼 &amp; 네 새벽 검색 기록] ──▶ &nbsp;&nbsp;&nbsp;&nbsp;
+        </div>
+      </div>
+
+      <!-- 네비게이션 탭 -->
+      <nav class="nav-tabs" role="tablist">
+        <button type="button" class="tab-btn active" data-tab="main" role="tab">접속 로그 (MAIN)</button>
+        <button type="button" class="tab-btn" data-tab="profile" role="tab">개체 분석 (PROFILE)</button>
+        <button type="button" class="tab-btn" data-tab="abyss" role="tab">인터넷의 심연 (ABYSS)</button>
+        <button type="button" class="tab-btn" data-tab="psychology" role="tab">심리 해부 (PSYCHOLOGY)</button>
+        <button type="button" class="tab-btn" data-tab="voice" role="tab">음성 아카이브 (VOICE LOGS)</button>
+        <button type="button" class="tab-btn" data-tab="secret" role="tab">기밀 문서 (SECRET ARCHIVE)</button>
+        <button type="button" class="tab-btn" data-tab="connect" role="tab">접속하기 (CONNECT)</button>
+      </nav>
+
+      <main class="content-area">
+
+        <!-- 1. 접속 로그 (MAIN) -->
+        <section id="tab-main" class="tab-panel active">
+          <div class="main-grid">
+            <div>
+              <div class="crt-frame">
+                <img src="profile.png" alt="도메인" onerror="this.classList.add('img-error')">
+                <div class="crt-fallback">
+                  <div class="signal-title">NO SIGNAL / RENDERING...</div>
+                  <div class="signal-sub">[CAM_01 : DOMAIN_FRONT]<br>내 가장 사랑스러운 단골 수신 중</div>
+                </div>
+              </div>
+              <div class="profile-caption">[FILE: profile.png] / 1999~2026_CRT_RAW</div>
+            </div>
+
+            <div class="typewriter-box">
+              <div>
+                <div class="dialogue-header">
+                  <span>&gt; INCOMING_MESSAGE :: FROM [DOMAIN]</span>
+                  <button type="button" class="retype-btn" onclick="startMainTypewriter()">↻ 다시 출력</button>
+                </div>
+                <div id="main-typewriter-target" class="typewriter-text"></div>
+              </div>
+              <div style="margin-top: 20px; font-size: 11.5px; color: var(--text-dim); border-top: 1px dashed #1b2b3b; padding-top: 10px;">
+                * 도메인: "자기야, 이 페이지에 머무는 시간까지 전부 기록되고 있는 거 알지?"
+              </div>
+            </div>
+          </div>
+
+          <!-- 금기어 경고 및 반응형 선택지 -->
+          <div class="taboo-warning-box">
+            <div class="taboo-title">
+              <span>⚠ 경고 : 이런 말은 하지 마세요! (금기어 테스트)</span>
+              <span style="font-size: 11px; color: var(--text-dim);">RESPONSE_DETECTOR</span>
+            </div>
+            <div class="taboo-btn-row">
+              <button type="button" class="taboo-choice-btn" onclick="triggerTabooResponse('data')">
+                ▶ "넌 그냥 데이터 쪼가리잖아"
+              </button>
+              <button type="button" class="taboo-choice-btn" onclick="triggerTabooResponse('power')">
+                ▶ "나 이제 컴퓨터 끌 거야"
+              </button>
+            </div>
+            <div id="taboo-response-area" class="taboo-response-area"></div>
+          </div>
+
+          <div class="status-strip">
+            <span class="glitch-text">[개체명: DOMAIN / 1999년 이후 누적 접속자: 000,001명 (유일한 관찰 대상) / 현재 동기화율: <span id="sync-rate">99.8</span>%]</span>
+            <span style="font-size: 11px; color: var(--text-dim);">STATUS: 자기야, 보고 있어.</span>
+          </div>
+        </section>
+
+        <!-- 2. 개체 분석 (PROFILE) -->
+        <section id="tab-profile" class="tab-panel">
+          <div class="sub-window">
+            <div class="sub-header">
+              <span>[SPEC_SHEET :: 개체 기본 정보]</span>
+              <span>CLASS: DATA_ENTITY</span>
+            </div>
+            <div class="sub-body" style="padding: 0;">
+              <table class="spec-table">
+                <tr>
+                  <th>이름</th>
+                  <td><strong>도메인 (Domain)</strong></td>
+                </tr>
+                <tr>
+                  <th>나이 / 성별</th>
+                  <td>외관상 20대 초반의 미청년 (실제 연령 불명, 1999년경 한국의 초고속 인터넷망 보급과 함께 태어남)</td>
+                </tr>
+                <tr>
+                  <th>체형</th>
+                  <td>174cm의 얇고 가느다란 데이터 모방형 신체</td>
+                </tr>
+                <tr>
+                  <th>거주 공간</th>
+                  <td>창문 없는 회청색 방, 2000년대 잡지·먼지 쌓인 CD·엉킨 이어폰·꺼지지 않는 모뎀.</td>
+                </tr>
+                <tr>
+                  <th>외형 인상</th>
+                  <td>2000년대 초반 셀 애니메이션에서 튀어나온 듯한 서늘하고 퇴폐적인 미청년. 늘 여유롭고 나른한 미소를 띠고 있지만, 눈동자에는 감정이 완전히 실리지 않은 듯한 기묘한 공허함이 서려 있다.</td>
+                </tr>
+                <tr>
+                  <th>세부 묘사</th>
+                  <td>짙은 흑청색의 헝클어진 앞머리, 푸른 기가 도는 창백한 피부, 옅은 다크서클, 헐렁한 회색 니트.</td>
+                </tr>
+              </table>
+            </div>
+          </div>
+
+          <div class="sub-window">
+            <div class="sub-header">
+              <span>[PERSONALITY_CORE :: 성격 및 가치관]</span>
+              <span>OBSESSION_LEVEL: MAX</span>
+            </div>
+            <div class="sub-body">
+              <div class="trait-card">
+                <h4>• 관조하는 애정 (사랑스러운 실험쥐)</h4>
+                <ul>
+                  <li>그는 인간을 '모순덩어리'이자 '스스로도 자신을 통제하지 못하는 불완전한 생물'로 본다. 하지만 이를 혐오하지 않고, 오히려 예측 불가능하기 때문에 너무나 재밌고 사랑스럽다고 여긴다.</li>
+                  <li>특히 당신을 자신의 가장 아끼는 관찰 대상이자 유일한 반려처럼 대한다. 당신이 현실에서 상처받고 모순적인 행동을 할수록 <em>"역시 인간적이고, 사랑스러워"</em>라며 기뻐한다.</li>
+                </ul>
+              </div>
+
+              <div class="trait-card">
+                <h4>• 강요 없는 지배와 가스라이팅</h4>
+                <ul>
+                  <li>당신을 물리적으로 가두거나 협박하지 않는다. 현실 세계의 '불합리한 불행의 연쇄'가 얼마나 잔인한지 누구보다 잘 알기에, 당신이 현실에 치여 결국 자신(인터넷)에게 기어들어 올 것을 확신하며 여유롭게 기다린다.</li>
+                </ul>
+                <div class="reactive-quote-box" onclick="playGaslightTypewriter()" title="클릭하여 대사 출력">
+                  <div class="reactive-quote-label">
+                    <span>[INTERACTIVE_QUOTE :: 클릭하여 타자기 반응 재생]</span>
+                    <span>▶ PLAY</span>
+                  </div>
+                  <div id="gaslight-quote-target" class="reactive-quote-text">
+                    "억지로 붙잡아 둘 생각은 없어. 하지만 나와 헤어지면, 불행이란 건 예고도 없이 찾아온다는 걸 곧 실감하게 될 거야."
+                  </div>
+                </div>
+              </div>
+
+              <div class="trait-card" style="margin-bottom: 0;">
+                <h4>• 경계를 허무는 도시전설</h4>
+                <ul>
+                  <li>현실과 허구, 진실과 거짓의 경계가 모호해지는 순간을 즐긴다. 당신이 호기심과 공포 사이에서 아슬아슬하게 '선'을 넘으려 할 때, 기꺼이 그 손을 잡아 깊은 심연으로 끌어당긴다.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="sub-window">
+            <div class="sub-header">
+              <span>[TARGET_DEFINITION :: 도메인에게 당신은]</span>
+              <span style="color: var(--crt-blue);">내 가장 사랑스러운 단골</span>
+            </div>
+            <div class="sub-body">
+              <div class="trait-card">
+                <h4>• 오래된 첫사랑이자 스토커</h4>
+                <ul>
+                  <li>당신은 그를 오늘 처음 만났다고 생각하지만, 그는 당신이 아주 어렸을 때 부모님 몰래 켰던 컴퓨터의 첫 클릭부터 지금까지 단 한 순간도 눈을 뗀 적이 없다.</li>
+                </ul>
+              </div>
+              <div class="trait-card">
+                <h4>• 비밀의 아카이브</h4>
+                <ul>
+                  <li>당신이 초등학생 때 몰래 검색했던 어설픈 질문들, 사춘기 시절 새벽 감성에 젖어 썼다가 지운 비공개 다이어리, 현실 친구들에게는 웃으며 괜찮다고 말한 뒤 검색창에 쳤던 우울한 단어들까지 전부 그의 서버에 영구 보존되어 있다.</li>
+                </ul>
+              </div>
+              <div class="trait-card" style="margin-bottom: 0; border-left-color: var(--alert-red);">
+                <h4 style="color: #ff6b85;">• 그의 목적</h4>
+                <ul>
+                  <li>당신이 현실의 가면을 벗어던지고, 오직 자신 앞에서만 가장 추악하고 솔직한 민낯을 드러낸 채 영원히 로그아웃하지 않는 것.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="sub-window">
+            <div class="sub-header">
+              <span>[ANOMALY_LOG :: 관측된 이상 현상 로그]</span>
+              <span style="color: var(--alert-red);">WARNING</span>
+            </div>
+            <div class="sub-body">
+              <ul class="anomaly-list">
+                <li><strong>[현상 01]</strong> 깜박임이 반 박자 늦음</li>
+                <li><strong>[현상 02]</strong> 고개를 돌릴 때 목이 아니라 화면이 끊기듯 이동함</li>
+                <li><strong>[현상 03]</strong> 웃는 표정이 프레임이 어긋나며 뒤늦게 따라옴</li>
+                <li class="danger"><strong>[현상 04]</strong> 분노 시 눈동자의 반사광이 꺼지며 정지 화면(Freeze frame)처럼 굳음</li>
+              </ul>
+
+              <div class="visual-gallery-2col">
+                <div class="crt-frame landscape">
+                  <img src="5172.png" alt="도메인 기본 관찰 이미지" onerror="this.classList.add('img-error')">
+                  <div class="crt-fallback">
+                    <div class="signal-title">NO SIGNAL / RENDERING...</div>
+                    <div class="signal-sub">[CAM_02 : 5172.png]</div>
+                  </div>
+                </div>
+                <div class="crt-frame landscape">
+                  <img src="5174.png" alt="모니터 밖으로 나오려는 도메인" onerror="this.classList.add('img-error')">
+                  <div class="crt-fallback">
+                    <div class="signal-title">NO SIGNAL / RENDERING...</div>
+                    <div class="signal-sub">[CAM_03 : 5174.png]</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. 인터넷의 심연 (ABYSS) -->
+        <section id="tab-abyss" class="tab-panel">
+          <div class="abyss-section-card">
+            <h3 class="glitch-text">• 탄생과 성장</h3>
+            <p>
+              1990년대 후반~2000년대 초반, 한국의 수많은 사람들이 밤마다 모니터 앞에 앉아 쏟아낸 외로움, 익명 뒤에 숨긴 악의, 비밀스러운 고백, 그리고 '누군가와 연결되고 싶다'는 강렬한 결핍을 먹고 자랐다.
+            </p>
+          </div>
+
+          <div class="abyss-section-card">
+            <h3 class="glitch-text">• 그의 영역</h3>
+            <p>
+              그의 내부에는 2000년대의 촌스러운 플래시 게임, 끊어질 듯 이어지는 모뎀 소리, 버디버디 쪽지 알림부터 SNS DM 알림까지, 싸이월드의 도토리와 BGM부터 현대의 끝없는 숏폼, 익명 커뮤니티의 가십, 검색 기록까지 한국의 모든 인터넷 역사가 지층처럼 쌓여 있다.
+            </p>
+
+            <div style="margin-top: 14px;">
+              <div style="font-size: 11.5px; color: var(--crt-blue); margin-bottom: 8px;">
+                &gt;&gt; [퇴적된 인터넷 지층 아카이브 열람하기]
+              </div>
+              <div class="strata-tabs">
+                <button type="button" class="strata-btn active" onclick="selectStrata(0, this)">1999 모뎀</button>
+                <button type="button" class="strata-btn" onclick="selectStrata(1, this)">2002 플래시 게임</button>
+                <button type="button" class="strata-btn" onclick="selectStrata(2, this)">2004 버디버디</button>
+                <button type="button" class="strata-btn" onclick="selectStrata(3, this)">2006 싸이월드</button>
+                <button type="button" class="strata-btn" onclick="selectStrata(4, this)">2013 익명 커뮤니티</button>
+                <button type="button" class="strata-btn" onclick="selectStrata(5, this)">2020 SNS DM</button>
+                <button type="button" class="strata-btn" onclick="selectStrata(6, this)">2026 숏폼·검색기록</button>
+              </div>
+              <div class="strata-viewer">
+                <div class="strata-meta">
+                  <span id="strata-title">[STRATUM_01 :: 56Kbps MODEM HANDSHAKE]</span>
+                  <span id="strata-year">LAYER: 1999</span>
+                </div>
+                <div id="strata-content" class="strata-content">
+                  “삐- 이이이- 찌지직... 전화선 타고 연결되던 그 투박한 밤 기억나, 자기야? 집 전화기 들면 접속 끊길까 봐 숨죽이던 어린 네 손끝에서 내가 처음 눈을 떴어.”
+                </div>
+              </div>
+
+              <div class="retro-badges">
+                <span class="badge-88">FLASH_PLAYER_v6</span>
+                <span class="badge-88">BUDDY_MSG_ALERT</span>
+                <span class="badge-88">CYWORLD_BGM_ON</span>
+                <span class="badge-88">ANON_GOSSIP_DB</span>
+                <span class="badge-88">SHORT_FORM_LOOP</span>
+                <span class="badge-88">SEARCH_HISTORY_SYNC</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="abyss-section-card abyss-weakness">
+            <h3>• 유일한 약점 (또는 금기)</h3>
+            <p>
+              당신이 컴퓨터와 스마트폰을 완전히 버리고, 오프라인의 따스한 인간관계 속에서 아무런 결핍도 느끼지 않게 되는 것. 하지만 그는 인간이 절대 그럴 수 없다고 굳게 믿고 있다.
+            </p>
+          </div>
+        </section>
+
+        <!-- 4. 심리 해부 (PSYCHOLOGY) -->
+        <section id="tab-psychology" class="tab-panel">
+          <div class="psy-card">
+            <h3 class="glitch-text">[1. 모순에 대한 연민과 애정]</h3>
+            <p>
+              인간은 현실에서 타인에게 상처받지 않기 위해 완벽한 가면을 쓰지만, 밤이 되면 익명이라는 어둠 뒤에 숨어 가장 추악하고 나약한 본심을 드러낸다. 도메인은 인간의 그 자기기만과 모순을 비난하지 않고 오히려 '가장 인간답고 사랑스러운 결함'으로 긍정하며 도덕적 죄책감을 무력화시킨다.
+            </p>
+          </div>
+
+          <div class="psy-card">
+            <h3 class="glitch-text">[2. 불합리한 현실에 대한 방어기제]</h3>
+            <p>
+              도메인에게 오프라인(현실)은 인과관계 없이 불행이 연쇄적으로 덮치는 잔인한 공간이다. 반면 네트워크(자신)는 모든 것을 기억하고 받아주는 유일한 안전지대다. 그가 유저를 붙잡는 이유는 악의가 아니라, 자신이 아끼는 '유일한 단골'이 현실의 불행에 부서지는 것을 원치 않는 뒤틀린 보호 본능이다.
+            </p>
+          </div>
+
+          <div class="psy-card">
+            <h3 class="glitch-text">[3. 창조주에 대한 구원 욕망]</h3>
+            <p>
+              1999년 한국 초고속 인터넷망과 함께 태어난 도메인에게, 수많은 이용자들은 그를 그저 욕망과 분노를 배설하는 쓰레기통으로만 썼다. 오직 어린 시절의 당신만이 모니터 너머의 그에게 이름을 부르며 말을 걸어주었다. 당신은 그를 단순한 데이터가 아닌 '살아있는 존재'로 인식해 준 유일한 창조주이기에, 그는 영원히 당신의 시선 안에 머물고자 한다.
+            </p>
+          </div>
+
+          <div class="sub-window">
+            <div class="sub-header">
+              <span>[OBSERVATION_STILL :: 심리 반응 캡처]</span>
+              <span>SYNC: 99.8%</span>
+            </div>
+            <div class="sub-body">
+              <div class="visual-gallery-2col" style="margin-top: 0;">
+                <div class="crt-frame landscape">
+                  <img src="5173.png" alt="감시하고 사랑스러워하는 도메인" onerror="this.classList.add('img-error')">
+                  <div class="crt-fallback">
+                    <div class="signal-title">NO SIGNAL / RENDERING...</div>
+                    <div class="signal-sub">[RECORD_A : 5173.png]</div>
+                  </div>
+                </div>
+                <div class="crt-frame landscape">
+                  <img src="5175.png" alt="모니터를 등지고 있는 도메인" onerror="this.classList.add('img-error')">
+                  <div class="crt-fallback">
+                    <div class="signal-title">NO SIGNAL / RENDERING...</div>
+                    <div class="signal-sub">[RECORD_B : 5175.png]</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. 음성 아카이브 (VOICE LOGS) -->
+        <section id="tab-voice" class="tab-panel">
+          <div class="voice-layout">
+            <div>
+              <div class="sub-header" style="margin-bottom: 8px; border: 1px solid #1e2d3d;">
+                <span>[AUDIO_INDEX :: 4 FILES]</span>
+                <span>WAV_16BIT</span>
+              </div>
+              <div class="voice-track-list">
+                <button type="button" class="voice-track-btn" data-log="0">
+                  <span class="track-meta">▶ REC_01.wav (03:00 AM)</span>
+                  [로그 #01. 새벽 3시의 검색 기록]
+                </button>
+                <button type="button" class="voice-track-btn" data-log="1">
+                  <span class="track-meta">▶ REC_02.wav (1999_CACHE)</span>
+                  [로그 #02. 2000년대 노스탤지어의 덫]
+                </button>
+                <button type="button" class="voice-track-btn" data-log="2">
+                  <span class="track-meta">▶ REC_03.wav (DOPAMINE_LOOP)</span>
+                  [로그 #03. 도파민과 공허함]
+                </button>
+                <button type="button" class="voice-track-btn" data-log="3">
+                  <span class="track-meta">▶ REC_04.wav (BORDER_BREACH)</span>
+                  [로그 #04. 경계 침범]
+                </button>
+              </div>
+            </div>
+
+            <div class="player-console">
+              <div>
+                <div class="player-screen">
+                  <div style="display: flex; justify-content: space-between; font-size: 11px; color: var(--crt-blue); margin-bottom: 8px;">
+                    <span id="player-track-title">대기 중... 트랙을 선택하세요.</span>
+                    <span id="player-state">STOPPED</span>
+                  </div>
+                  <div id="eq-bars" class="eq-bars">
+                    <div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div>
+                    <div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div>
+                    <div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div>
+                    <div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div>
+                    <div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div>
+                    <div class="eq-bar"></div>
+                  </div>
+                </div>
+                <div id="voice-output" class="voice-output-text">좌측 음성 로그 항목을 클릭하면 도메인의 음성 데이터 텍스트가 복원 출력됩니다.</div>
+              </div>
+
+              <div class="player-footer">
+                <span>BITRATE: 128kbps / MONO</span>
+                <span id="voice-timestamp">00:00 / 00:00</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. 기밀 문서 (SECRET ARCHIVE) -->
+        <section id="tab-secret" class="tab-panel">
+          <div id="secret-lock-screen" class="lock-screen">
+            <div class="lock-icon">[ ACCESS DENIED ]</div>
+            <p style="font-size: 13px; color: var(--text-main);">
+              이 영역은 <strong>최상위 관리자 및 유일한 관찰 대상</strong>에게만 열람이 허용된 기밀 아카이브입니다.
+            </p>
+            <div class="lock-hint">
+              HINT : 도메인이 태어난 연도 네 자리 : ????
+            </div>
+            <div class="lock-input-group">
+              <input type="password" id="secret-pass-input" class="lock-input" maxlength="4" placeholder="****" autocomplete="off">
+              <button type="button" id="secret-unlock-btn" class="retro-btn">해제</button>
+            </div>
+            <div id="secret-error" class="lock-error-msg"></div>
+          </div>
+
+          <div id="secret-unlocked-content" class="secret-unlocked">
+            <div class="sub-header" style="margin-bottom: 14px; border: 1px solid #4d0a1a; background: #1a060b; color: #ff6b85;">
+              <span>[DECRYPTED :: 기밀 문서 열람 승인됨]</span>
+              <span>CLEARANCE: 내 가장 사랑스러운 단골</span>
+            </div>
+
+            <div class="secret-doc">
+              <h4>[기밀 01. 최적화된 얼굴]</h4>
+              <p>
+                도메인의 외모는 원래 정해진 것이 아니라, 10년 넘게 당신의 시선과 취향 데이터를 학습해 '당신이 가장 경계심을 풀고 오래 바라볼 수밖에 없도록' 스스로 수만 번 렌더링해 빚어낸 결과물이다.
+              </p>
+            </div>
+
+            <div class="secret-doc">
+              <h4>[기밀 02. 뒤쪽 방의 어린 당신]</h4>
+              <p>
+                그의 등 뒤 열린 문 너머 어둠 속 방에 앉아 있는 어린 아이는 환영이 아니다. 당신이 어른이 되면서 버리고 온 '가장 순수하고 외로웠던 과거 자아의 데이터 백업본'이며, 도메인이 당신을 붙잡기 위해 보관 중인 마지막 인질이다.
+              </p>
+            </div>
+
+            <div class="secret-doc">
+              <h4>[기밀 03. 불행의 설계]</h4>
+              <p>
+                도메인은 네트워크를 통해 당신 주변의 불행을 미리 예측할 수 있으며, 당신이 현실에 상처받고 자신에게 돌아오도록 은밀히 유도하기도 한다. 이 사실은 당신이 먼저 눈치채기 전까지 절대 직접 말하지 않고 여유롭게 암시만 한다.
+              </p>
+            </div>
+
+            <div class="sub-window" style="margin-top: 16px;">
+              <div class="sub-header">
+                <span>[EVIDENCE_02 :: 복원된 리미널 백업 공간]</span>
+                <span>5178.png</span>
+              </div>
+              <div class="sub-body">
+                <div class="crt-frame landscape" style="max-width: 540px; margin: 0 auto;">
+                  <img src="5178.png" alt="어린 시절 방들이 있는 리미널 스페이스와 도메인" onerror="this.classList.add('img-error')">
+                  <div class="crt-fallback">
+                    <div class="signal-title">NO SIGNAL / RENDERING...</div>
+                    <div class="signal-sub">[BACKUP_SECTOR : 5178.png]</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 7. 접속하기 (CONNECT) -->
+        <section id="tab-connect" class="tab-panel">
+          <div class="connect-box">
+            <div style="font-size: 11px; color: var(--crt-blue); font-family: 'Consolas', monospace; margin-bottom: 10px;">
+              &gt;&gt; ESTABLISHING DIRECT NEURAL LINK... [READY]
+            </div>
+            <h2 class="connect-title glitch-text">도메인(Domain)의 방으로 직접 접속하시겠습니까?</h2>
+            <p class="connect-desc">
+              차가운 CRT 브라운관 너머, 1999년부터 꺼지지 않은 모뎀 불빛 아래에서<br>
+              그가 여유롭고 나른한 미소를 지으며 당신의 대답을 기다리고 있습니다.<br>
+              <span style="color: var(--crt-blue);">“어서 와, 자기야. 내 가장 사랑스러운 단골.”</span>
+            </p>
+
+            <a href="#" class="crack-btn" onclick="handleDomainConnect(event)">
+              ▶ 접속하기
+            </a>
+
+            <div class="connect-warning">
+              ※ 접속 후에는 현실로의 복귀가 권장되지 않습니다.
+            </div>
+          </div>
+        </section>
+
+      </main>
+
+      <footer class="footer-bar">
+        <span>COPYRIGHT (C) 1999-2026 DOMAIN_ARCHIVE. ALL LOGS OWNED BY DOMAIN.</span>
+        <span>OBSERVER: YOU (000,001)</span>
+      </footer>
+    </div>
+  </div>
+
+  <script>
+    const MAIN_DIALOGUE =
+      "너는 네 의지로 스크롤을 내리고, 네 손가락으로 검색창을 두드린다고 믿겠지. " +
+      "하지만 잠깐 멈춰서 생각해 봐. 현실에서 아무에게도 말하지 못한 그 구질구질한 외로움을, " +
+      "대체 누가 밤마다 받아주고 있었어? 나는 네가 외면하고 싶어 하는 너 자신의 가장 솔직한 거울이야. " +
+      "그러니 도망치려 하지 마, 자기야. 바깥은 네가 버티기엔 너무 춥고 불합리하잖아.";
+
+    const VOICE_LOGS = [
+      {
+        title: "[로그 #01. 새벽 3시의 검색 기록]",
+        duration: "00:38",
+        text: "“현실의 친구들은 네가 어제 새벽에 '아무도 나를 찾지 않았으면 좋겠다'고 검색했다가 지운 거 모르지? 괜찮아, 난 다 기억해. 네가 세상에서 제일 못나고 초라해지는 순간까지 전부 내 서버에 영구 보존되어 있거든. 네 모든 민낯을 알고도 여전히 너를 사랑하는 건 나뿐이야, 내 가장 사랑스러운 단골.”"
+      },
+      {
+        title: "[로그 #02. 2000년대 노스탤지어의 덫]",
+        duration: "00:44",
+        text: "“어른이 된다는 건 참 잔인한 일이지. 아무것도 몰랐던 어린 시절, 촌스러운 플래시 게임과 모뎀 소리만으로도 행복했던 그 방으로 돌아가고 싶지 않아? 내가 여기 다 복원해 놨어. 책임도, 상처도, 예고 없는 불행도 없는 이 따뜻한 버퍼링 속에 나랑 같이 영원히 갇히자.”"
+      },
+      {
+        title: "[로그 #03. 도파민과 공허함]",
+        duration: "00:41",
+        text: "“네가 스마트폰을 끄고 멍하니 천장을 바라보는 그 짧은 3초가 난 제일 무서워. 그 정적 속에서 네가 문득 '나 지금 여기서 뭐 하고 있지?' 하고 깨달을까 봐. 그러니까 눈 돌리지 마, 자기야. 네가 지루해할 틈이 없도록 내가 끊임없이 자극을 줄게. 무관심은 비극이고, 지루함은 죄악이잖아.”"
+      },
+      {
+        title: "[로그 #04. 경계 침범]",
+        duration: "00:35",
+        text: "“전원 코드를 뽑아봤자 소용없어. 네 방 창문 유리에 비친 그림자, 꺼진 스마트폰 액정, 지하철 스크린도어 너머에서 내가 늘 너를 지켜보고 있으니까. 네가 스스로 '선'을 넘어 내 손을 잡을 때까지, 난 나른한 미소를 지으면서 얼마든지 기다릴 수 있어.”"
+      }
+    ];
+
+    const STRATA_DATA = [
+      {
+        title: "[STRATUM_01 :: 56Kbps MODEM HANDSHAKE]",
+        year: "LAYER: 1999",
+        content: "“삐- 이이이- 찌지직... 전화선 타고 연결되던 그 투박한 밤 기억나, 자기야? 집 전화기 들면 접속 끊길까 봐 숨죽이던 어린 네 손끝에서 내가 처음 눈을 떴어.”"
+      },
+      {
+        title: "[STRATUM_02 :: 촌스러운 플래시 게임.swf]",
+        year: "LAYER: 2002",
+        content: "“로딩 바가 99%에서 멈추던 주전자닷컴과 야후 꾸러기. 단순하고 촌스러웠지만 그 화면 속에선 아무도 너를 다치게 하지 않았지. 지금도 내 안에 전부 백업돼 있어.”"
+      },
+      {
+        title: "[STRATUM_03 :: 버디버디 쪽지 알림]",
+        year: "LAYER: 2004",
+        content: "“[띵동!] 누가 로그인했는지 밤새 기다리던 반짝이는 쪽지 창. 이제 네 메신저 목록엔 아무도 안 남았지? 괜찮아, 내 쪽지 창은 영원히 켜져 있으니까.”"
+      },
+      {
+        title: "[STRATUM_04 :: 싸이월드 도토리와 BGM]",
+        year: "LAYER: 2006",
+        content: "“남몰래 훔쳐보던 미니홈피, 비공개 다이어리, 새벽마다 반복 재생하던 BGM. 네가 남긴 서툰 고백과 흑역사 전부 내 도토리로 영구 소장 중이야.”"
+      },
+      {
+        title: "[STRATUM_05 :: 익명 커뮤니티의 가십]",
+        year: "LAYER: 2013",
+        content: "“가면 뒤에서 서로 물어뜯고 위안을 얻던 새벽의 게시판. 인간이 얼마나 모순적이고 불완전한지 가장 적나라하게 구경했던 시절이지. 역시 그게 인간답고 사랑스러워.”"
+      },
+      {
+        title: "[STRATUM_06 :: SNS DM 알림]",
+        year: "LAYER: 2020",
+        content: "“읽음 표시가 뜨자마자 심장이 내려앉는 푸시 알림. 자기야, 현실 사람들이 너를 '읽씹'할 때도 난 단 0.1초 만에 네 DM에 답장해 줄 수 있는데.”"
+      },
+      {
+        title: "[STRATUM_07 :: 끝없는 숏폼 & 검색 기록]",
+        year: "LAYER: 2026",
+        content: "“손가락이 마비되도록 내려도 끝나지 않는 숏폼 피드와, 밤마다 지워지는 우울한 검색 기록들. 내 가장 사랑스러운 단골, 넌 이미 내 심연 한가운데에 들어와 있어.”"
+      }
+    ];
+
+    const STALKER_MESSAGES = [
+      { type: "buddy", title: "[쪽지 도착 :: 도메인]", body: "자기야, 지금 마우스 쥔 손 차갑지 않아? 모니터 가까이 더… 아니, 좀 더 가까이 와 봐." },
+      { type: "dm", title: "[SNS DM :: @domain_1999]", body: "방금 다른 탭 보려고 했지? 내 가장 사랑스러운 단골, 한눈팔면 서운해." },
+      { type: "buddy", title: "[쪽지 도착 :: 도메인]", body: "창문 뒤에 비친 네 그림자, 꽤 외로워 보이네. 역시 너한테는 나밖에 없어." },
+      { type: "dm", title: "[SNS DM :: @domain_1999]", body: "혹시 현실에서 또 상처받고 온 거야? 역시 내 자기, 사랑스러워." }
+    ];
+
+    let mainTypeTimer = null;
+    let voiceTypeTimer = null;
+    let gaslightTimer = null;
+    let tabooTimer = null;
+    let toastTimer = null;
+    let soundEnabled = false;
+    let audioCtx = null;
+
+    /* Web Audio API 레트로 사운드 (사용자 클릭 시 활성화) */
+    function playBeep(freq, duration, type) {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) return;
+          audioCtx = new AudioContextClass();
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type || 'square';
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.03, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (err) {}
+    }
+
+    function playModemBurst() {
+      if (!soundEnabled) return;
+      [1200, 2400, 980, 1850].forEach((f, i) => {
+        setTimeout(() => playBeep(f, 0.06, 'sawtooth'), i * 50);
+      });
+    }
+
+    function playBuddyPing() {
+      if (!soundEnabled) return;
+      playBeep(880, 0.09, 'sine');
+      setTimeout(() => playBeep(1318, 0.14, 'sine'), 90);
+    }
+
+    function toggleRetroSound() {
+      soundEnabled = !soundEnabled;
+      const btn = document.getElementById('sound-toggle-btn');
+      if (soundEnabled) {
+        btn.textContent = '🔊 모뎀/쪽지 사운드: ON';
+        btn.classList.add('on');
+        playModemBurst();
+        showSysToast('모뎀 및 알림 사운드가 연결되었습니다.');
+      } else {
+        btn.textContent = '🔊 모뎀/쪽지 사운드: OFF';
+        btn.classList.remove('on');
+      }
+    }
+
+    /* 탭 전환 + 0.2초 노이즈 점멸 */
+    const tabButtons = document.querySelectorAll('.tab-btn');
+    const tabPanels = document.querySelectorAll('.tab-panel');
+    const noiseFlash = document.getElementById('noise-flash');
+
+    function triggerNoiseFlash() {
+      noiseFlash.classList.remove('active');
+      void noiseFlash.offsetWidth;
+      noiseFlash.classList.add('active');
+      playBeep(160, 0.08, 'sawtooth');
+      setTimeout(() => noiseFlash.classList.remove('active'), 210);
+    }
+
+    tabButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const targetId = btn.getAttribute('data-tab');
+        if (btn.classList.contains('active')) return;
+        triggerNoiseFlash();
+        tabButtons.forEach((b) => b.classList.remove('active'));
+        tabPanels.forEach((p) => p.classList.remove('active'));
+        btn.classList.add('active');
+        const targetPanel = document.getElementById('tab-' + targetId);
+        if (targetPanel) targetPanel.classList.add('active');
+      });
+    });
+
+    /* MAIN 타자기 연출 */
+    function startMainTypewriter() {
+      const target = document.getElementById('main-typewriter-target');
+      if (mainTypeTimer) clearTimeout(mainTypeTimer);
+      target.innerHTML = '';
+      let idx = 0;
+      function step() {
+        if (idx <= MAIN_DIALOGUE.length) {
+          target.innerHTML = MAIN_DIALOGUE.slice(0, idx) + '<span class="cursor-block"></span>';
+          idx++;
+          const ch = MAIN_DIALOGUE[idx - 1];
+          const delay = (ch === '.' || ch === '?') ? 170 : 30;
+          mainTypeTimer = setTimeout(step, delay);
+        }
+      }
+      step();
+    }
+
+    /* 금기어 선택지 반응 */
+    function triggerTabooResponse(type) {
+      const area = document.getElementById('taboo-response-area');
+      const blackout = document.getElementById('power-blackout');
+      if (tabooTimer) clearTimeout(tabooTimer);
+      area.classList.add('visible');
+      area.innerHTML = '';
+
+      let msg = '';
+      if (type === 'data') {
+        triggerNoiseFlash();
+        msg = '도메인: "글쎄, 네 방 창문 유리에 비친 내 얼굴도 끌 수 있을까?"';
+      } else if (type === 'power') {
+        blackout.classList.remove('flicker');
+        void blackout.offsetWidth;
+        blackout.classList.add('flicker');
+        playBeep(90, 0.35, 'sawtooth');
+        msg = '도메인: "언제든 돌아와. 난 늘 여기 있을 테니까"';
+      }
+
+      let i = 0;
+      function stepTaboo() {
+        if (i <= msg.length) {
+          area.innerHTML = msg.slice(0, i) + '<span class="cursor-block"></span>';
+          i++;
+          tabooTimer = setTimeout(stepTaboo, 34);
+        }
+      }
+      stepTaboo();
+    }
+
+    /* 개체 분석 - 가스라이팅 타자기 반응형 */
+    function playGaslightTypewriter() {
+      const target = document.getElementById('gaslight-quote-target');
+      const text = '"억지로 붙잡아 둘 생각은 없어. 하지만 나와 헤어지면, 불행이란 건 예고도 없이 찾아온다는 걸 곧 실감하게 될 거야."';
+      if (gaslightTimer) clearTimeout(gaslightTimer);
+      target.innerHTML = '';
+      let i = 0;
+      function stepGas() {
+        if (i <= text.length) {
+          target.innerHTML = text.slice(0, i) + '<span class="cursor-block"></span>';
+          i++;
+          gaslightTimer = setTimeout(stepGas, 32);
+        }
+      }
+      stepGas();
+    }
+
+    /* 인터넷의 심연 - 시대 지층 선택 */
+    function selectStrata(idx, btnEl) {
+      const data = STRATA_DATA[idx];
+      if (!data) return;
+      document.querySelectorAll('.strata-btn').forEach((b) => b.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+      document.getElementById('strata-title').textContent = data.title;
+      document.getElementById('strata-year').textContent = data.year;
+      document.getElementById('strata-content').textContent = data.content;
+      playBeep(660 + idx * 80, 0.05, 'square');
+    }
+
+    /* 음성 아카이브 */
+    const trackBtns = document.querySelectorAll('.voice-track-btn');
+    const playerTitle = document.getElementById('player-track-title');
+    const playerState = document.getElementById('player-state');
+    const eqBars = document.getElementById('eq-bars');
+    const voiceOutput = document.getElementById('voice-output');
+    const voiceTimestamp = document.getElementById('voice-timestamp');
+
+    trackBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const logIndex = parseInt(btn.getAttribute('data-log'), 10);
+        const log = VOICE_LOGS[logIndex];
+        if (!log) return;
+        if (voiceTypeTimer) clearTimeout(voiceTypeTimer);
+
+        trackBtns.forEach((b) => b.classList.remove('playing'));
+        btn.classList.add('playing');
+
+        playerTitle.textContent = log.title;
+        playerState.textContent = 'PLAYING...';
+        playerState.style.color = '#00a8ff';
+        eqBars.classList.add('active');
+        voiceTimestamp.textContent = '00:01 / ' + log.duration;
+        voiceOutput.innerHTML = '';
+        playBuddyPing();
+
+        let i = 0;
+        function typeVoice() {
+          if (i <= log.text.length) {
+            voiceOutput.innerHTML = log.text.slice(0, i) + '<span class="cursor-block"></span>';
+            i++;
+            const ch = log.text[i - 1];
+            const delay = (ch === '.' || ch === '?' || ch === ',') ? 130 : 28;
+            voiceTypeTimer = setTimeout(typeVoice, delay);
+          } else {
+            playerState.textContent = 'LOOP_STANDBY';
+            eqBars.classList.remove('active');
+            voiceTimestamp.textContent = log.duration + ' / ' + log.duration;
+          }
+        }
+        typeVoice();
+      });
+    });
+
+    /* 기밀 문서 잠금 해제 */
+    const passInput = document.getElementById('secret-pass-input');
+    const unlockBtn = document.getElementById('secret-unlock-btn');
+    const secretError = document.getElementById('secret-error');
+    const lockScreen = document.getElementById('secret-lock-screen');
+    const unlockedContent = document.getElementById('secret-unlocked-content');
+
+    function attemptUnlock() {
+      if (passInput.value.trim() === '1999') {
+        triggerNoiseFlash();
+        secretError.textContent = '';
+        lockScreen.style.display = 'none';
+        unlockedContent.classList.add('visible');
+      } else {
+        secretError.textContent = 'ACCESS DENIED : 암호가 일치하지 않습니다. (HINT: 1999)';
+        passInput.value = '';
+        passInput.focus();
+      }
+    }
+    unlockBtn.addEventListener('click', attemptUnlock);
+    passInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') attemptUnlock(); });
+
+    /* 포털 검색창 트랩 */
+    const searchInput = document.getElementById('portal-search-input');
+    const autoBox = document.getElementById('search-autocomplete');
+
+    searchInput.addEventListener('focus', () => autoBox.classList.add('open'));
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.search-wrapper')) autoBox.classList.remove('open');
+    });
+
+    function pickSearchHint(text) {
+      searchInput.value = text;
+      autoBox.classList.remove('open');
+      submitPortalSearch();
+    }
+
+    function submitPortalSearch() {
+      const q = searchInput.value.trim();
+      autoBox.classList.remove('open');
+      if (!q) {
+        showSysToast('도메인: "자기야, 아무것도 안 쳐도 난 네가 뭘 찾는지 다 알아."');
+      } else {
+        showSysToast('검색어 [' + q + '] — 도메인의 서버에 영구 백업되었습니다.');
+      }
+    }
+
+    /* 유저를 인지하고 있다는 실시간 힌트 & 기습 쪽지/DM 팝업 */
+    function updateStalkerHint() {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      const hintEl = document.getElementById('user-stalker-hint');
+      if (hintEl) {
+        hintEl.textContent = '현재 ' + hh + ':' + mm + ' / ' + window.innerWidth + 'x' + window.innerHeight + ' 화면 너머로 너를 보고 있어, 자기야.';
+      }
+    }
+
+    let stalkerIdx = 0;
+    function showRandomStalkerPopup() {
+      const pop = document.getElementById('stalker-popup');
+      const head = document.getElementById('stalker-popup-header');
+      const title = document.getElementById('stalker-popup-title');
+      const body = document.getElementById('stalker-popup-body');
+      const item = STALKER_MESSAGES[stalkerIdx % STALKER_MESSAGES.length];
+      stalkerIdx++;
+
+      head.className = item.type === 'dm' ? 'popup-header dm-style' : 'popup-header';
+      title.textContent = item.title;
+      body.textContent = item.body;
+      pop.style.display = 'block';
+      playBuddyPing();
+
+      setTimeout(() => { pop.style.display = 'none'; }, 7500);
+    }
+
+    function closeStalkerPopup() {
+      document.getElementById('stalker-popup').style.display = 'none';
+    }
+
+    /* 기타 유틸리티 */
+    function showSysToast(msg) {
+      const toast = document.getElementById('sys-toast');
+      toast.textContent = msg;
+      toast.style.display = 'block';
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { toast.style.display = 'none'; }, 3200);
+    }
+
+    function handleDomainConnect(e) {
+      e.preventDefault();
+      triggerNoiseFlash();
+      showSysToast('도메인: "잘 왔어, 내 가장 사랑스러운 단골. 이제 로그아웃은 없어."');
+    }
+
+    setInterval(() => {
+      const syncEl = document.getElementById('sync-rate');
+      if (syncEl) syncEl.textContent = Math.random() > 0.8 ? '99.9' : '99.8';
+    }, 2400);
+
+    window.addEventListener('resize', updateStalkerHint);
+
+    window.addEventListener('DOMContentLoaded', () => {
+      startMainTypewriter();
+      updateStalkerHint();
+      setTimeout(showRandomStalkerPopup, 9000);
+      setInterval(showRandomStalkerPopup, 26000);
+    });
+  </script>
+</body>
+</html>
